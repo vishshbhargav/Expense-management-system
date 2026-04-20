@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Personal Finance</title>
+    <style>
+        /* --- CSS --- */
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #4f46e5;
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Main Card Container */
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 420px;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Total Balance Card */
+        .total-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .total-card p {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .total-card h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        /* Form Styling */
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: var(--text-muted);
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .add-btn {
+            width: 100%;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        .add-btn:hover {
+            background-color: #16a34a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+        }
+
+        /* List Section */
+        .list-section h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #expense-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .expense-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid var(--danger-color);
+            transition: transform 0.2s ease;
+        }
+
+        .expense-item:hover {
+            transform: scale(1.01);
+        }
+
+        .expense-info .title {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .expense-info .amount {
+            color: var(--danger-color);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn {
+            background-color: #fee2e2;
+            color: var(--danger-color);
+            border: none;
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        /* Custom Scrollbar for list */
+        #expense-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        #expense-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Expense Tracker</h1>
+            <div class="total-card">
+                <p>Total Expenses</p>
+                <h2 id="total-amount">₹ 0.00</h2>
+            </div>
+        </header>
+
+        <section class="input-section">
+            <form id="expense-form">
+                <div class="form-group">
+                    <label for="title">Expense Title</label>
+                    <input type="text" id="title" placeholder="e.g. Dinner, Rent, Fuel" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount (₹)</label>
+                    <input type="number" id="amount" placeholder="0.00" step="0.01">
+                </div>
+                <button type="submit" class="add-btn">Add Transaction</button>
+            </form>
+        </section>
+
+     
+        <section class="list-section">
+            <h3>Recent History</h3>
+            <ul id="expense-list">
+                <!-- Items injected here -->
+            </ul>
+            <p id="empty-msg" class="empty-msg">No transactions yet.</p>
+        </section>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+
+        const expenseForm = document.getElementById('expense-form');
+        const titleInput = document.getElementById('title');
+        const amountInput = document.getElementById('amount');
+        const expenseList = document.getElementById('expense-list');
+        const totalAmountDisplay = document.getElementById('total-amount');
+        const emptyMsg = document.getElementById('empty-msg');
+
+    
+        let expenses = JSON.parse(localStorage.getItem('myExpenses')) || [];
+
+        function render() {
+            // Clear current list
+            expenseList.innerHTML = '';
+            
+            let total = 0;
+
+            if (expenses.length === 0) {
+                emptyMsg.style.display = 'block';
+            } else {
+                emptyMsg.style.display = 'none';
+                
+                expenses.forEach((item, index) => {
+                    total += item.amount;
+
+                    const li = document.createElement('li');
+                    li.className = 'expense-item';
+                    li.innerHTML = `
+                        <div class="expense-info">
+                            <span class="title">${item.title}</span>
+                            <span class="amount">₹${item.amount.toFixed(2)}</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteItem(${index})">Delete</button>
+                    `;
+                    expenseList.appendChild(li);
+                });
+            }
+
+
+            totalAmountDisplay.innerText = `₹ ${total.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
+            
+            // Sync with LocalStorage
+            localStorage.setItem('myExpenses', JSON.stringify(expenses));
+        }
+
+   
+        expenseForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const title = titleInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+
+            // Validation
+            if (title === '') {
+                alert("Please enter a title.");
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid amount greater than 0.");
+                return;
+            }
+
+        
+            const newExpense = {
+                title: title,
+                amount: amount
+            };
+
+            
+            expenses.push(newExpense);
+            render();
+
+          
+            titleInput.value = '';
+            amountInput.value = '';
+            titleInput.focus();
+        });
+
+        // Delete Item function
+        function deleteItem(index) {
+            // Remove 1 item at the specific index
+            expenses.splice(index, 1);
+            render();
+        }
+
+        // Initial Load
+        render();
+    </script>
+</body>
+</html>
